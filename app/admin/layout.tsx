@@ -2,35 +2,29 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { useEffect, useState } from "react"
 import {
   LayoutDashboard,
   Package,
   Users,
   ShoppingCart,
-  Wallet,
   ChevronLeft,
   ChevronRight,
-  Store,
+  Disc,
   LogOut,
   Tags,
   Ticket,
-  Gift,
-  Settings,
 } from "lucide-react"
-import { signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
 
 const sidebarLinks = [
-  { href: "/admin", label: "ภาพรวม", icon: LayoutDashboard },
-  { href: "/admin/categories", label: "หมวดหมู่", icon: Tags },
-  { href: "/admin/products", label: "สินค้า", icon: Package },
-  { href: "/admin/users", label: "ผู้ใช้งาน", icon: Users },
-  { href: "/admin/orders", label: "การสั่งซื้อ", icon: ShoppingCart },
-  { href: "/admin/topups", label: "การเติมเงิน", icon: Wallet },
-  { href: "/admin/coupons", label: "คูปอง", icon: Ticket },
-  { href: "/admin/settings", label: "ตั้งค่าระบบ", icon: Settings },
+  { href: "/admin", label: "ภาพรวม (Dashboard)", icon: LayoutDashboard },
+  { href: "/admin/products", label: "ยางรถยนต์ (Products)", icon: Package },
+  { href: "/admin/categories", label: "หมวดหมู่อยาง", icon: Tags },
+  { href: "/admin/orders", label: "คำสั่งซื้อ (Orders)", icon: ShoppingCart },
+  { href: "/admin/users", label: "ผู้ใช้งาน (Users)", icon: Users },
+  { href: "/admin/coupons", label: "คูปองส่วนลด", icon: Ticket },
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -39,45 +33,49 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter()
   const [collapsed, setCollapsed] = useState(false)
 
+  const isAdmin = (session?.user as any)?.role === "ADMIN"
+
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login")
-    } else if (status === "authenticated" && ((session?.user as any)?.role || "").toLowerCase() !== "admin") {
+    } else if (status === "authenticated" && !isAdmin) {
       router.push("/")
     }
-  }, [status, session, router])
+  }, [status, session, router, isAdmin])
 
   if (status === "loading") {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-screen items-center justify-center bg-slate-50 text-slate-900">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">กำลังโหลด...</p>
+          <Disc className="h-8 w-8 animate-spin text-indigo-600" />
+          <p className="text-xs font-bold text-slate-500">กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...</p>
         </div>
       </div>
     )
   }
 
-  if (status !== "authenticated" || ((session?.user as any)?.role || "").toLowerCase() !== "admin") {
+  if (status !== "authenticated" || !isAdmin) {
     return null
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-slate-50 text-slate-900">
       {/* Sidebar */}
       <aside
         className={cn(
-          "flex flex-col border-r border-border bg-white transition-all duration-300",
+          "flex flex-col border-r border-slate-200 bg-white transition-all duration-300 shadow-2xs",
           collapsed ? "w-[68px]" : "w-[240px]"
         )}
       >
         {/* Logo */}
-        <div className="flex h-16 items-center gap-2.5 border-b border-border px-4">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary">
-            <Store className="h-5 w-5 text-primary-foreground" />
+        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-4">
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 font-bold border border-indigo-100">
+            <Disc className="h-5 w-5 animate-spin-slow" />
           </div>
           {!collapsed && (
-            <span className="text-lg font-black tracking-tight text-foreground">ADMIN</span>
+            <span className="text-base font-black tracking-tight text-slate-900 flex items-center gap-1">
+              TIRE<span className="text-indigo-600">ADMIN</span>
+            </span>
           )}
         </div>
 
@@ -91,13 +89,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition-all",
                   isActive
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-indigo-50 text-indigo-600 font-bold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 )}
               >
-                <Icon className={cn("h-5 w-5 flex-shrink-0", isActive && "text-primary")} />
+                <Icon className={cn("h-4 w-4 flex-shrink-0", isActive && "text-indigo-600")} />
                 {!collapsed && <span>{link.label}</span>}
               </Link>
             )
@@ -105,16 +103,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Bottom */}
-        <div className="border-t border-border p-3 space-y-1">
+        <div className="border-t border-slate-100 p-3 space-y-1">
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-700 transition-all"
           >
             {collapsed ? (
-              <ChevronRight className="h-5 w-5 flex-shrink-0" />
+              <ChevronRight className="h-4 w-4 flex-shrink-0" />
             ) : (
               <>
-                <ChevronLeft className="h-5 w-5 flex-shrink-0" />
+                <ChevronLeft className="h-4 w-4 flex-shrink-0" />
                 <span>ย่อเมนู</span>
               </>
             )}
@@ -122,43 +120,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link
             href="/"
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-primary transition-all hover:bg-primary/10",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-indigo-600 transition-all hover:bg-indigo-50",
               collapsed && "justify-center"
             )}
           >
-            <Store className="h-5 w-5 flex-shrink-0" />
-            {!collapsed && <span>กลับหน้าร้านค้า</span>}
+            <Disc className="h-4 w-4 flex-shrink-0" />
+            {!collapsed && <span>กลับสู่หน้าเว็บร้านขายยาง</span>}
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-destructive transition-all hover:bg-destructive/10",
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-red-600 transition-all hover:bg-red-50",
               collapsed && "justify-center"
             )}
           >
-            <LogOut className="h-5 w-5 flex-shrink-0" />
+            <LogOut className="h-4 w-4 flex-shrink-0" />
             {!collapsed && <span>ออกจากระบบ</span>}
           </button>
-
-          {/* User Info */}
-          {!collapsed && session?.user && (
-            <div className="mt-2 flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5">
-              <div className="h-8 w-8 flex-shrink-0 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground text-xs font-bold">
-                {((session.user as any).username || session.user.name || "A").charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground truncate">
-                  {(session.user as any).username || session.user.name}
-                </p>
-                <p className="text-xs text-muted-foreground">Admin</p>
-              </div>
-            </div>
-          )}
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto bg-background">
+      <main className="flex-1 overflow-auto bg-slate-50">
         {children}
       </main>
     </div>

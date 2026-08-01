@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma"
 export async function GET() {
   try {
     const session = await auth()
-    if (!session?.user || ((session.user as any).role || "").toLowerCase() !== "admin") {
+    if (!session?.user || (session.user as any).role !== "ADMIN") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
@@ -16,7 +16,7 @@ export async function GET() {
 
     // Revenue this month
     const revenueThisMonth = await prisma.order.aggregate({
-      _sum: { price: true },
+      _sum: { totalPrice: true },
       where: {
         createdAt: { gte: startOfMonth },
         status: "SUCCESS",
@@ -25,14 +25,14 @@ export async function GET() {
 
     // Revenue last month
     const revenueLastMonth = await prisma.order.aggregate({
-      _sum: { price: true },
+      _sum: { totalPrice: true },
       where: {
         createdAt: { gte: startOfLastMonth, lte: endOfLastMonth },
         status: "SUCCESS",
       },
     })
 
-    // Orders this month
+    // Orders count
     const ordersThisMonth = await prisma.order.count({
       where: { createdAt: { gte: startOfMonth } },
     })
@@ -41,7 +41,7 @@ export async function GET() {
       where: { createdAt: { gte: startOfLastMonth, lte: endOfLastMonth } },
     })
 
-    // Users this month
+    // Users count
     const usersThisMonth = await prisma.user.count({
       where: { createdAt: { gte: startOfMonth } },
     })
@@ -55,6 +55,11 @@ export async function GET() {
     const totalProducts = await prisma.product.count()
     const totalOrders = await prisma.order.count()
 
+    // Low stock tires count
+    const lowStockCount = await prisma.product.count({
+      where: { stock: { lte: 5 } }
+    })
+
     // Recent orders
     const recentOrders = await prisma.order.findMany({
       take: 5,
@@ -62,27 +67,8 @@ export async function GET() {
       include: { user: { select: { username: true, name: true } } },
     })
 
-    // Revenue chart data (last 30 days)
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-    const dailyOrders = await prisma.order.findMany({
-      where: {
-        createdAt: { gte: thirtyDaysAgo },
-        status: "SUCCESS",
-      },
-      select: { price: true, createdAt: true },
-    })
-
-    // Top-up chart data
-    const dailyTopups = await prisma.topupTransaction.findMany({
-      where: {
-        createdAt: { gte: thirtyDaysAgo },
-        status: "SUCCESS",
-      },
-      select: { amount: true, createdAt: true, method: true },
-    })
-
-    const revThisMonth = revenueThisMonth._sum.price || 0
-    const revLastMonth = revenueLastMonth._sum.price || 0
+    const revThisMonth = revenueThisMonth._sum.totalPrice || 0
+    const revLastMonth = revenueLastMonth._sum.totalPrice || 0
     const revenueChange = revLastMonth > 0 ? ((revThisMonth - revLastMonth) / revLastMonth) * 100 : 0
     const ordersChange = ordersLastMonth > 0 ? ((ordersThisMonth - ordersLastMonth) / ordersLastMonth) * 100 : 0
     const usersChange = usersLastMonth > 0 ? ((usersThisMonth - usersLastMonth) / usersLastMonth) * 100 : 0
@@ -91,17 +77,15 @@ export async function GET() {
       revenue: { current: revThisMonth, change: revenueChange },
       orders: { current: ordersThisMonth, change: ordersChange, total: totalOrders },
       users: { current: usersThisMonth, change: usersChange, total: totalUsers },
-      products: { total: totalProducts },
+      products: { total: totalProducts, lowStock: lowStockCount },
       recentOrders: recentOrders.map((o) => ({
         id: o.id,
         productName: o.productName,
-        price: o.price,
+        price: o.totalPrice,
         status: o.status,
-        userName: o.user.username || o.user.name || "Unknown",
+        userName: o.customerName || o.user.name || o.user.username || "Unknown",
         createdAt: o.createdAt,
       })),
-      dailyOrders,
-      dailyTopups,
     })
   } catch (error) {
     console.error("Admin stats error:", error)
