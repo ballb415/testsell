@@ -6,6 +6,8 @@ import Link from "next/link"
 import { Eye, EyeOff, UserPlus, Mail, Lock, User as UserIcon, Disc } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Navbar } from "@/components/navbar"
+import { Footer } from "@/components/footer"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -49,90 +51,96 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 relative bg-slate-950 text-white">
-      <div className="relative w-full max-w-md animate-fade-in-up">
-        <div className="rounded-3xl border border-slate-800 bg-slate-900/90 backdrop-blur-2xl shadow-2xl p-8">
-          <div className="text-center mb-6">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 mb-3">
-              <Disc className="w-8 h-8 animate-spin-slow" />
-            </div>
-            <h1 className="text-2xl font-black text-white">สมัครสมาชิก TIRESHOP</h1>
-            <p className="text-slate-400 text-xs mt-1">สร้างบัญชีสมาชิกใหม่เพื่อสั่งซื้อยางรถยนต์ออนไลน์</p>
-          </div>
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      <Navbar />
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-bold text-center">
-                {error}
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="relative w-full max-w-md animate-fade-in-up">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
+            <div className="text-center mb-6">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 shadow-2xs mb-3">
+                <Disc className="w-7 h-7 animate-spin-slow" />
               </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">ชื่อผู้ใช้ (Username)</label>
-              <div className="relative">
-                <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <Input
-                  type="text"
-                  placeholder="Username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="pl-11 h-12 rounded-xl bg-slate-800 border-slate-700 focus:border-amber-400 focus:bg-slate-800 transition-all text-white font-medium"
-                />
-              </div>
+              <h1 className="text-2xl font-bold text-slate-900">สมัครสมาชิก TIRESHOP</h1>
+              <p className="text-slate-400 text-xs mt-1 font-normal">สร้างบัญชีสมาชิกใหม่เพื่อสั่งซื้อยางรถยนต์ออนไลน์</p>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">อีเมล (Email)</label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <Input
-                  type="email"
-                  placeholder="example@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-11 h-12 rounded-xl bg-slate-800 border-slate-700 focus:border-amber-400 focus:bg-slate-800 transition-all text-white font-medium"
-                />
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold text-center">
+                  {error}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">ชื่อผู้ใช้ (Username)</label>
+                <div className="relative">
+                  <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="text"
+                    placeholder="Username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="pl-10 h-11 rounded-xl bg-slate-50 border-slate-200 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-medium text-xs"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">รหัสผ่าน (Password)</label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                <Input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-11 pr-11 h-12 rounded-xl bg-slate-800 border-slate-700 focus:border-amber-400 focus:bg-slate-800 transition-all text-white font-medium"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">อีเมล (Email)</label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="email"
+                    placeholder="example@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-11 rounded-xl bg-slate-50 border-slate-200 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-medium text-xs"
+                  />
+                </div>
               </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">รหัสผ่าน (Password)</label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10 h-11 rounded-xl bg-slate-50 border-slate-200 focus:border-indigo-500 focus:bg-white transition-all text-slate-900 font-medium text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-xs mt-2"
+              >
+                {isLoading ? "กำลังสมัครสมาชิก..." : "สมัครสมาชิก"}
+              </Button>
+            </form>
+
+            <div className="mt-6 text-center text-xs font-medium text-slate-500">
+              มีบัญชีอยู่แล้ว?{" "}
+              <Link href="/login" className="text-indigo-600 font-bold hover:underline">
+                เข้าสู่ระบบ
+              </Link>
             </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-12 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-base shadow-lg shadow-amber-500/20 mt-2"
-            >
-              {isLoading ? "กำลังสมัครสมาชิก..." : "สมัครสมาชิก"}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center text-xs font-medium text-slate-400">
-            มีบัญชีอยู่แล้ว?{" "}
-            <Link href="/login" className="text-amber-400 font-bold hover:underline">
-              เข้าสู่ระบบ
-            </Link>
           </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   )
 }
