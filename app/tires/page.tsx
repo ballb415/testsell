@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { ProductCard, TireProduct } from "@/components/product-card"
-import { Search, Disc, Filter, RotateCcw } from "lucide-react"
+import { Search, Disc, Filter, RotateCcw, ChevronDown, ChevronUp } from "lucide-react"
 
 function TiresContent() {
   const searchParams = useSearchParams()
@@ -13,6 +13,7 @@ function TiresContent() {
 
   const [products, setProducts] = useState<TireProduct[]>([])
   const [loading, setLoading] = useState(true)
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
 
   // Filters state
   const [search, setSearch] = useState(searchParams.get("search") || "")
@@ -47,6 +48,7 @@ function TiresContent() {
 
   const handleApplyFilter = (e: React.FormEvent) => {
     e.preventDefault()
+    setMobileFilterOpen(false)
     const params = new URLSearchParams()
     if (search) params.append("search", search)
     if (width !== "ALL") params.append("width", width)
@@ -69,11 +71,11 @@ function TiresContent() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 text-slate-900">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 text-slate-900">
       {/* Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
+      <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2 text-slate-900">
             <Disc className="h-6 w-6 text-indigo-600 animate-spin-slow" />
             ค้นหายางรถยนต์ (Tire Catalog)
           </h1>
@@ -81,15 +83,28 @@ function TiresContent() {
             เลือกค้นหาและกรองยางตามขนาดขนาดยาง หน้ายาง/ซีรีส์/ขอบล้อ หรือแบรนด์ที่คุณต้องการ สบายตา
           </p>
         </div>
-        <span className="bg-indigo-50 text-indigo-600 text-xs font-bold px-3.5 py-1.5 rounded-full border border-indigo-100 w-fit shadow-2xs">
-          พบสินค้ายางทั้งหมด {products.length} รายการ
-        </span>
+        
+        <div className="flex items-center justify-between md:justify-end gap-3">
+          {/* Mobile Filter Toggle Button */}
+          <button
+            onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
+            className="lg:hidden flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-600 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-2xs"
+          >
+            <Filter className="h-4 w-4" />
+            {mobileFilterOpen ? "ซ่อนตัวกรอง" : "ตัวกรองค้นหา"}
+            {mobileFilterOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+
+          <span className="bg-indigo-50 text-indigo-600 text-xs font-bold px-3.5 py-1.5 rounded-full border border-indigo-100 shadow-2xs">
+            พบสินค้ายาง {products.length} รายการ
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Sidebar Filters */}
-        <div className="lg:col-span-3">
+        <div className={`lg:col-span-3 ${mobileFilterOpen ? "block" : "hidden lg:block"}`}>
           <form onSubmit={handleApplyFilter} className="rounded-3xl bg-white border border-slate-200 p-5 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 font-bold text-slate-900 text-xs">
@@ -205,7 +220,7 @@ function TiresContent() {
         {/* Product Grid */}
         <div className="lg:col-span-9">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {[1, 2, 3, 4, 5, 6].map(i => (
                 <div key={i} className="h-80 animate-pulse rounded-3xl bg-white border border-slate-200" />
               ))}
@@ -217,7 +232,7 @@ function TiresContent() {
               <p className="text-xs">ลองปรับเปลี่ยนขนาดขอบล้อ หน้ายาง หรือแบรนด์ในตัวกรองค้นหาอีกครั้ง</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {products.map(p => (
                 <ProductCard key={p.id} product={p} />
               ))}

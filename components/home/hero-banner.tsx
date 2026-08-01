@@ -126,7 +126,7 @@ export function HeroBanner() {
                   <label className="block text-[11px] font-bold text-slate-500 mb-1.5">
                     1. เลือกขนาดขอบล้อ (Rim Size)
                   </label>
-                  <div className="grid grid-cols-6 gap-1.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                     {["15", "16", "17", "18", "19", "20"].map(r => (
                       <button
                         key={r}
