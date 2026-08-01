@@ -8,6 +8,7 @@ import {
   TrendingUp,
   TrendingDown,
   Package,
+  Disc,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -41,12 +42,12 @@ function StatCard({
 }) {
   const isPositive = change >= 0
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 transition-shadow hover:shadow-sm">
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 transition-all hover:shadow-xs">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">
-            {prefix}{typeof value === "number" ? value.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : value}
+          <p className="text-xs font-bold text-slate-400">{title}</p>
+          <p className="mt-1 text-2xl font-black text-slate-900">
+            {prefix}{typeof value === "number" ? value.toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : value}
           </p>
           <div className="mt-1 flex items-center gap-1">
             {isPositive ? (
@@ -56,17 +57,17 @@ function StatCard({
             )}
             <span
               className={cn(
-                "text-xs font-medium",
-                isPositive ? "text-emerald-500" : "text-red-500"
+                "text-xs font-bold",
+                isPositive ? "text-emerald-600" : "text-red-500"
               )}
             >
               {Math.abs(change).toFixed(1)}%
             </span>
-            <span className="text-xs text-gray-400">เทียบกับเดือนที่แล้ว</span>
+            <span className="text-[11px] text-slate-400 font-medium">เทียบกับเดือนที่แล้ว</span>
           </div>
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50">
-          <Icon className="h-6 w-6 text-blue-600" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600">
+          <Icon className="h-6 w-6" />
         </div>
       </div>
     </div>
@@ -104,25 +105,26 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchStats()
-    // Auto-refresh every 10 seconds
     const interval = setInterval(fetchStats, 10000)
     return () => clearInterval(interval)
   }, [fetchStats])
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
+      <div className="flex h-full items-center justify-center p-12">
+        <Disc className="h-8 w-8 animate-spin text-indigo-600" />
       </div>
     )
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 text-slate-900">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">ภาพรวม</h1>
-        <p className="text-sm text-gray-500">สรุปข้อมูลร้านค้าทั้งหมด</p>
+        <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <Disc className="h-6 w-6 text-indigo-600 animate-spin-slow" /> ภาพรวมหลังบ้าน (Admin Overview)
+        </h1>
+        <p className="text-xs text-slate-400 mt-1">สรุปยอดขาย ออเดอร์คำสั่งซื้อ และสินค้ายางรถยนต์ทั้งหมด</p>
       </div>
 
       {/* Stats Cards */}
@@ -147,7 +149,7 @@ export default function AdminDashboard() {
           icon={Users}
         />
         <StatCard
-          title="สินค้าทั้งหมด"
+          title="สินค้ายางทั้งหมด"
           value={stats?.products.total || 0}
           change={0}
           icon={Package}
@@ -155,41 +157,41 @@ export default function AdminDashboard() {
       </div>
 
       {/* Recent Orders */}
-      <div className="rounded-xl border border-gray-200 bg-white">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+      <div className="rounded-3xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">คำสั่งซื้อล่าสุด</h2>
-            <p className="text-sm text-gray-500">แสดงรายการสั่งซื้อล่าสุดจากลูกค้า</p>
+            <h2 className="text-sm font-bold text-slate-900">คำสั่งซื้อล่าสุด</h2>
+            <p className="text-xs text-slate-400">แสดงรายการสั่งซื้อยางรถยนต์ล่าสุดจากลูกค้า</p>
           </div>
         </div>
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-slate-100">
           {stats?.recentOrders && stats.recentOrders.length > 0 ? (
             stats.recentOrders.map((order) => (
-              <div key={order.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
+              <div key={order.id} className="flex items-center justify-between px-6 py-4 hover:bg-slate-50 transition-colors">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50">
-                    <Package className="h-5 w-5 text-blue-600" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 font-bold">
+                    <Package className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{order.productName}</p>
-                    <p className="text-xs text-gray-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="h-3 w-3" />
+                    <p className="text-xs font-bold text-slate-900">{order.productName}</p>
+                    <p className="text-[11px] text-slate-400">
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <Users className="h-3 w-3 text-indigo-500" />
                         {order.userName}
                       </span>
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-semibold text-gray-900">฿{order.price.toFixed(2)}</p>
-                  <p className="text-xs text-gray-400">{timeAgo(order.createdAt)}</p>
+                  <p className="text-xs font-black text-indigo-600 font-mono">฿{order.price.toLocaleString()}</p>
+                  <p className="text-[10px] text-slate-400 font-medium">{timeAgo(order.createdAt)}</p>
                 </div>
               </div>
             ))
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <ShoppingCart className="h-12 w-12 text-gray-200" />
-              <p className="mt-3 text-sm text-gray-500">ยังไม่มีคำสั่งซื้อ</p>
+              <ShoppingCart className="h-10 w-10 text-slate-300 mb-2" />
+              <p className="text-xs text-slate-400 font-medium">ยังไม่มีคำสั่งซื้อใหม่</p>
             </div>
           )}
         </div>

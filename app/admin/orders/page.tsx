@@ -93,17 +93,17 @@ export default function AdminOrdersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Truck className="h-6 w-6 text-amber-500" /> จัดการคำสั่งซื้อยางรถยนต์ (Tire Orders)
+          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <Truck className="h-6 w-6 text-indigo-600" /> จัดการคำสั่งซื้อยางรถยนต์ (Tire Orders)
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-xs text-slate-400 mt-1">
             รวม {orders.length} ออเดอร์ · ยอดขายที่ชำระสำเร็จรวม ฿{totalRevenue.toLocaleString()}
           </p>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[
           { id: "all", label: "ทั้งหมด" },
           { id: "PENDING", label: "รอตรวจสอบชำระเงิน" },
@@ -115,8 +115,8 @@ export default function AdminOrdersPage() {
             onClick={() => setFilter(f.id)}
             className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
               filter === f.id
-                ? "bg-amber-500 text-slate-950 shadow-md"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
             }`}
           >
             {f.label}
@@ -125,15 +125,15 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-3xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-slate-400">กำลังโหลดคำสั่งซื้อ...</div>
+          <div className="p-12 text-center text-xs font-medium text-slate-400">กำลังโหลดคำสั่งซื้อ...</div>
         ) : filteredOrders.length === 0 ? (
-          <div className="p-12 text-center text-slate-400">ยังไม่มีรายการสั่งซื้อ</div>
+          <div className="p-12 text-center text-xs font-medium text-slate-400">ยังไม่มีรายการสั่งซื้อ</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b border-slate-100 font-bold text-slate-500 uppercase">
                 <tr>
                   <th className="p-4">ออเดอร์ #</th>
                   <th className="p-4">สินค้ายางรถยนต์</th>
@@ -145,26 +145,26 @@ export default function AdminOrdersPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
                 {filteredOrders.map((o) => (
-                  <tr key={o.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-4 font-bold text-amber-600">#{o.id}</td>
+                  <tr key={o.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="p-4 font-bold text-indigo-600">#{o.id}</td>
 
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={o.productImage || "https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=600&auto=format&fit=crop&q=80"}
                           alt={o.productName}
-                          className="h-10 w-14 object-cover rounded-lg border border-slate-200"
+                          className="h-10 w-14 object-cover rounded-xl border border-slate-200"
                         />
                         <div>
                           <span className="font-bold text-slate-900 block">{o.productName}</span>
-                          <span className="text-xs text-slate-400">จำนวน: {o.quantity} เส้น</span>
+                          <span className="text-[11px] text-slate-400 font-normal">จำนวน: {o.quantity} เส้น</span>
                         </div>
                       </div>
                     </td>
 
                     <td className="p-4">
                       <span className="font-bold text-slate-900 block">{o.customerName || o.user.name || o.user.username}</span>
-                      <span className="text-xs text-slate-500">{o.phone || o.user.email}</span>
+                      <span className="text-[11px] text-slate-500 font-normal">{o.phone || o.user.email}</span>
                     </td>
 
                     <td className="p-4 font-black text-slate-900">
@@ -173,12 +173,12 @@ export default function AdminOrdersPage() {
 
                     <td className="p-4">
                       <span
-                        className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
+                        className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-bold ${
                           o.status === "SUCCESS"
-                            ? "bg-emerald-100 text-emerald-800"
+                            ? "bg-emerald-50 text-emerald-600 border border-emerald-100"
                             : o.status === "PENDING"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-red-100 text-red-700"
+                            ? "bg-amber-50 text-amber-600 border border-amber-100"
+                            : "bg-red-50 text-red-600 border border-red-100"
                         }`}
                       >
                         {o.status === "SUCCESS" ? "ชำระเงินแล้ว" : o.status === "PENDING" ? "รอตรวจสอบ" : "ยกเลิก"}
@@ -188,7 +188,7 @@ export default function AdminOrdersPage() {
                     <td className="p-4">
                       <button
                         onClick={() => handleOpenDetail(o)}
-                        className="flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg border border-amber-200"
+                        className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-100 transition-all"
                       >
                         <Eye className="h-3.5 w-3.5" /> รายละเอียด & จัดส่ง
                       </button>
@@ -203,8 +203,8 @@ export default function AdminOrdersPage() {
 
       {/* Order Detail & Tracking Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl space-y-4 text-slate-900">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">
                 รายละเอียดออเดอร์ #{selectedOrder.id}
@@ -215,20 +215,20 @@ export default function AdminOrdersPage() {
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
-                <span className="font-bold text-slate-700 block">ผู้สั่งซื้อ: {selectedOrder.customerName} ({selectedOrder.phone})</span>
-                <span className="text-slate-600 block">ที่อยู่จัดส่ง: {selectedOrder.address || "ไม่ได้ระบุ"}</span>
+              <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
+                <span className="font-bold text-slate-800 block">ผู้สั่งซื้อ: {selectedOrder.customerName} ({selectedOrder.phone})</span>
+                <span className="text-slate-600 block font-medium">ที่อยู่จัดส่ง: {selectedOrder.address || "ไม่ได้ระบุ"}</span>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-amber-50 rounded-xl border border-amber-200 font-bold text-slate-900">
+              <div className="flex items-center justify-between p-3 bg-indigo-50/70 rounded-2xl border border-indigo-100 font-bold text-slate-900">
                 <span>ยอดเงินชำระ:</span>
-                <span className="text-amber-700 font-black">฿{(selectedOrder.totalPrice || selectedOrder.price).toLocaleString()}</span>
+                <span className="text-indigo-600 font-black text-sm">฿{(selectedOrder.totalPrice || selectedOrder.price).toLocaleString()}</span>
               </div>
 
               {selectedOrder.slipImage && (
                 <div>
                   <span className="font-bold text-slate-700 block mb-1">สลิปโอนเงิน:</span>
-                  <a href={selectedOrder.slipImage} target="_blank" rel="noreferrer" className="text-amber-600 underline text-xs">
+                  <a href={selectedOrder.slipImage} target="_blank" rel="noreferrer" className="text-indigo-600 underline text-xs font-bold">
                     เปิดดูรูปสลิปโอนเงิน
                   </a>
                 </div>
@@ -240,7 +240,7 @@ export default function AdminOrdersPage() {
                   <select
                     value={statusInput}
                     onChange={(e) => setStatusInput(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 font-bold focus:outline-none focus:border-amber-500"
+                    className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2.5 font-bold focus:outline-none focus:border-indigo-500 text-xs"
                   >
                     <option value="PENDING">PENDING (รอตรวจสอบชำระเงิน)</option>
                     <option value="SUCCESS">SUCCESS (ชำระเงินเรียบร้อย / พร้อมจัดส่ง)</option>
@@ -255,7 +255,7 @@ export default function AdminOrdersPage() {
                     placeholder="เช่น TH123456789"
                     value={trackingInput}
                     onChange={(e) => setTrackingInput(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 font-bold focus:outline-none focus:border-amber-500"
+                    className="w-full rounded-xl bg-slate-50 border border-slate-200 p-2.5 font-bold focus:outline-none focus:border-indigo-500 text-xs"
                   />
                 </div>
 
@@ -263,14 +263,14 @@ export default function AdminOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedOrder(null)}
-                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50"
+                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-100"
                   >
                     ปิด
                   </button>
                   <button
                     type="submit"
                     disabled={updating}
-                    className="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black hover:bg-amber-400 shadow-md"
+                    className="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-xs"
                   >
                     {updating ? "กำลังอัปเดต..." : "บันทึกข้อมูลจัดส่ง"}
                   </button>
